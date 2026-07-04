@@ -1,6 +1,7 @@
 {
 	"name": "skills",
 	"skills": [
+		"./skills/blueprint",
 		"./skills/code-refactor-review",
 		"./skills/goal-refiner",
 		"./skills/html-tools",
