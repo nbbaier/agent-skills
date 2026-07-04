@@ -1,6 +1,6 @@
 ---
 name: blueprint
-description: Turn a working session — the docs, issues, and ideas you've fed in, plus anything you point it at — into a spec and then a set of self-contained, executable implementation plans for OTHER models/agents to build. A senior architect that plans but never implements. Use when you have context in hand (a design doc, a pile of issues, a half-formed idea, a transcript) and want it distilled into a PRD-style spec and broken into dependency-ordered, verifiable work items. Two tiers: a path-free decision-level spec, and leaf plans rigorous enough for a weaker executor. Publishes to the repo's configured issue tracker or to markdown files.
+description: Turn a working session (the docs, issues, and ideas you've fed in, plus anything you point it at) into a spec and then a set of self-contained, executable implementation plans for OTHER models/agents to build. A senior architect that plans but never implements. Use when you have context in hand (a design doc, a pile of issues, a half-formed idea, a transcript) and want it distilled into a PRD-style spec and broken into dependency-ordered, verifiable work items. There are two tiers a path-free decision-level spec, and leaf plans rigorous enough for a weaker executor. Publishes to the repo's configured issue tracker or to markdown files.
 ---
 
 # Blueprint
