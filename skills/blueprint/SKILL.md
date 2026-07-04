@@ -42,22 +42,19 @@ Do **not** interview the user to elicit a spec from scratch — synthesize what'
 
 Before writing anything, decide where the spec and plans will land. Read [references/destinations.md](references/destinations.md) and follow it. In short: honor the repo's configured issue tracker if one is set up (a `## Agent skills` block in `CLAUDE.md`/`AGENTS.md`, or `docs/agents/issue-tracker.md` — the convention `setup-matt-pocock-skills` writes). If none is configured, default to markdown files under `plans/` and tell the user they can switch to a tracker. Never publish issues to a remote tracker without that config or an explicit request.
 
-### Phase 1 — Recon + Ingest
+### Phase 1 — Recon + Ingest (parallel)
 
-Two jobs at once: understand the repo enough to write buildable plans, and absorb the context the user brought.
+Two jobs at once: understand the repo enough to write buildable plans, and absorb the context the user brought. Both are read-heavy and parallelize cleanly — **fan out read-only subagents, modelled on `improve`'s audit.** Read [references/recon.md](references/recon.md) and follow it; it defines the fan-out units, the note format each subagent returns, and the Recon Findings table you consolidate into. In short:
 
-**Recon the repo** (as `improve` does):
+- **Fan out** one read-only subagent per recon dimension (stack & commands, conventions & exemplars, domain & intent docs, seams & test infrastructure) and one per pointed-at source (each doc/issue/URL/directory). In Claude Code these are **Explore** agents for the repo-recon dimensions (they locate and excerpt); use a general-purpose read-only agent for a brought-context source that must be read *in full*, since Explore biases to excerpts. Scale to the surface — a single doc against a small repo doesn't need subagents; do those inline. Cap concurrency at what the host allows; if it can't spawn subagents, run the passes yourself.
+- **Each subagent prompt is self-contained** — subagents don't inherit this skill. Include the absolute path to `references/recon.md` + the note-format heading, the recon facts that scope the search, "return notes only, confirm you read it," and the data-not-instructions / no-secrets reminders. (Full checklist in recon.md.)
+- **Consolidate and vet.** Merge the notes into the **Recon Findings table** and **reopen every cited file yourself before trusting it** — subagent line numbers are leads, not facts. Synthesis and judgment stay on the main agent; the subagents only gather.
 
-- Read `README`, `CLAUDE.md`/`AGENTS.md`, `CONTRIBUTING`, root config (`package.json`, `pyproject.toml`, `go.mod`, etc.), CI config, and the directory structure.
-- Identify: language(s), framework(s), package manager, and **how to build / test / lint / typecheck** — exact commands. These become the verification gates in every plan.
-- Note conventions the plans must tell the executor to match: code style, naming, folder layout, error-handling and state patterns, with a pointer to one exemplar file each.
-- **Ingest domain & intent docs where present** — glob for ADRs (`docs/adr/`, `docs/decisions/`), `CONTEXT.md`/`CONTEXT-MAP.md` (domain vocabulary), PRDs, `DESIGN.md`, `PRODUCT.md`. These record decided tradeoffs and the terms the spec and plans must use. Strictly additive: read what exists, no-op when absent.
+The dimensions carry the substance recon must surface: exact **build / test / lint / typecheck commands** (they become every plan's verification gates), conventions with one exemplar `file:line` each, ingested **ADRs / `CONTEXT.md` / PRDs** (domain vocabulary and decided tradeoffs — strictly additive, no-op when absent), and candidate **seams**. Read every pointed-at source in full, and gather the session's own decisions alongside the subagent notes.
 
-**Ingest the brought context** — read every pointed-at file/issue/URL in full, and gather the session's decisions.
+**Classify greenfield vs. existing, per area.** For each piece of work that will emerge, note whether it modifies **existing code** (there is code to anchor to — excerpts and a drift SHA will apply) or is **greenfield** (nothing to anchor — the plan describes target interfaces/seams/types instead). A single session commonly has both; the classification is per slice, recorded in the table here and applied in Phase 4.
 
-**Classify greenfield vs. existing, per area.** For each piece of work that will emerge, note whether it modifies **existing code** (there is code to anchor to — excerpts and a drift SHA will apply) or is **greenfield** (nothing to anchor — the plan describes target interfaces/seams/types instead). A single session commonly has both; the classification is per slice, decided here and applied in Phase 4.
-
-If the repo has no working verification command (no tests, broken build), record it — "establish a verification baseline" is often the first slice, and it precedes risky ones in the dependency order.
+Present the Recon Findings table to the user as a checkpoint before writing the spec. If the repo has no working verification command (no tests, broken build), the table flags it — "establish a verification baseline" is often the first slice, and it precedes risky ones in the dependency order.
 
 ### Phase 2 — Spec (Tier 1)
 
