@@ -11,12 +11,7 @@ Break the spec into work items that can be picked up independently and built in 
 
 ## Classify each slice: greenfield vs. existing
 
-Carry the Phase-1 classification down to each slice, because it changes what the leaf plan looks like:
-
-- **Touches existing code** → the plan will inline current-state excerpts and stamp a drift SHA.
-- **Greenfield** → the plan will describe target interfaces/seams/types; no excerpts, no drift check.
-
-A single feature routinely mixes both (e.g. prefactor an existing module, then add new modules against it). Note it per slice.
+Carry the Phase-1 classification down to each slice — it selects which fork of the plan template that slice uses (existing → current-state excerpts + drift SHA; greenfield → target shapes, no drift; full definition in [plan-template.md](plan-template.md)). A single feature routinely mixes both (e.g. prefactor an existing module, then add new modules against it). Note it per slice.
 
 ## Dependency ordering
 

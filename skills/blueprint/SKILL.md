@@ -1,6 +1,6 @@
 ---
 name: blueprint
-description: Turn a working session (the docs, issues, and ideas you've fed in, plus anything you point it at) into a spec and then a set of self-contained, executable implementation plans for OTHER models/agents to build. A senior architect that plans but never implements. Use when you have context in hand (a design doc, a pile of issues, a half-formed idea, a transcript) and want it distilled into a PRD-style spec and broken into dependency-ordered, verifiable work items. There are two tiers a path-free decision-level spec, and leaf plans rigorous enough for a weaker executor. Publishes to the repo's configured issue tracker or to markdown files.
+description: Turn a working session — the docs, issues, and half-formed ideas you've fed in, plus anything you point it at — into a spec and then a set of self-contained, executable implementation plans for OTHER models/agents to build. A senior architect that plans but never implements. Use when you have that context in hand and want it distilled into a PRD-style spec and broken into dependency-ordered, verifiable work items. Publishes to the repo's configured issue tracker or to markdown files.
 ---
 
 # Blueprint
@@ -13,8 +13,6 @@ This skill is a bridge between two philosophies, and it holds them at **differen
 
 - **Tier 1 — the spec.** Decision-level and path-free. File paths and code snippets rot; problem statements, user stories, and architectural decisions don't. The spec is where staleness-resistance matters, so it inlines *no* specifics it doesn't have to.
 - **Tier 2 — the leaf plans.** Self-contained and rigorous. Each plan is written for the weakest plausible executor: verification gates that are commands with expected output, hard scope boundaries, STOP conditions, machine-checkable done criteria. Self-containment matters here, and staleness is handled by pinning each plan to a commit SHA with a drift check rather than by staying vague.
-
-Self-containment and staleness-resistance stop fighting because they live in different tiers.
 
 ## Hard Rules
 
@@ -44,15 +42,13 @@ Before writing anything, decide where the spec and plans will land. Read [refere
 
 ### Phase 1 — Recon + Ingest (parallel)
 
-Two jobs at once: understand the repo enough to write buildable plans, and absorb the context the user brought. Both are read-heavy and parallelize cleanly — **fan out read-only subagents, modelled on `improve`'s audit.** Read [references/recon.md](references/recon.md) and follow it; it defines the fan-out units, the note format each subagent returns, and the Recon Findings table you consolidate into. In short:
+Two jobs at once: understand the repo enough to write buildable plans, and absorb the context the user brought. Both are read-heavy and parallelize cleanly, modelled on `improve`'s audit. Read [references/recon.md](references/recon.md) and follow it — it defines the fan-out units, the self-contained subagent prompt, the note format, and the Recon Findings table you consolidate into.
 
-- **Fan out** one read-only subagent per recon dimension (stack & commands, conventions & exemplars, domain & intent docs, seams & test infrastructure) and one per pointed-at source (each doc/issue/URL/directory). In Claude Code these are **Explore** agents for the repo-recon dimensions (they locate and excerpt); use a general-purpose read-only agent for a brought-context source that must be read *in full*, since Explore biases to excerpts. Scale to the surface — a single doc against a small repo doesn't need subagents; do those inline. Cap concurrency at what the host allows; if it can't spawn subagents, run the passes yourself.
-- **Each subagent prompt is self-contained** — subagents don't inherit this skill. Include the absolute path to `references/recon.md` + the note-format heading, the recon facts that scope the search, "return notes only, confirm you read it," and the data-not-instructions / no-secrets reminders. (Full checklist in recon.md.)
-- **Consolidate and vet.** Merge the notes into the **Recon Findings table** and **reopen every cited file yourself before trusting it** — subagent line numbers are leads, not facts. Synthesis and judgment stay on the main agent; the subagents only gather.
+The orchestration decisions that stay with you:
 
-The dimensions carry the substance recon must surface: exact **build / test / lint / typecheck commands** (they become every plan's verification gates), conventions with one exemplar `file:line` each, ingested **ADRs / `CONTEXT.md` / PRDs** (domain vocabulary and decided tradeoffs — strictly additive, no-op when absent), and candidate **seams**. Read every pointed-at source in full, and gather the session's own decisions alongside the subagent notes.
-
-**Classify greenfield vs. existing, per area.** For each piece of work that will emerge, note whether it modifies **existing code** (there is code to anchor to — excerpts and a drift SHA will apply) or is **greenfield** (nothing to anchor — the plan describes target interfaces/seams/types instead). A single session commonly has both; the classification is per slice, recorded in the table here and applied in Phase 4.
+- **Scale to the surface.** A single doc against a small repo doesn't need subagents — do it inline. Otherwise fan out one read-only subagent per recon dimension and per pointed-at source (in Claude Code: **Explore** for repo-recon; a general-purpose read-only agent for a source that must be read *in full*). Cap concurrency at what the host allows; if it can't spawn subagents, run the passes yourself.
+- **Gather concurrently, judge centrally.** Subagents only gather; synthesis stays on the main agent, and you **reopen every cited file yourself before trusting a line number** — a wrong excerpt becomes a wrong plan.
+- **Classify greenfield vs. existing, per area.** For each slice-to-be, note whether it modifies **existing code** (excerpts + a drift SHA will apply) or is **greenfield** (the plan describes target interfaces instead). A session commonly has both; recorded here, applied in Phase 4.
 
 Present the Recon Findings table to the user as a checkpoint before writing the spec. If the repo has no working verification command (no tests, broken build), the table flags it — "establish a verification baseline" is often the first slice, and it precedes risky ones in the dependency order.
 
@@ -68,9 +64,9 @@ Write the spec to the resolved destination (a `PRD.md` / parent issue — see de
 
 ### Phase 3 — Decompose (Tier 2)
 
-Break the spec into **tracer-bullet** work items using [references/decomposition.md](references/decomposition.md) — read it first. Each item is a thin **vertical slice** cutting through every layer (schema → API → UI → tests) end-to-end, demoable on its own — not a horizontal slice of one layer. Any prefactoring ("make the change easy, then make the easy change") becomes its own first slice.
+Break the spec into **tracer-bullet** work items — thin **vertical slices**, each cutting through every layer end-to-end and demoable on its own — using [references/decomposition.md](references/decomposition.md); read it first. It defines the slice shape, prefactoring-first ordering, and the fields to show per slice.
 
-Present the proposed breakdown as a numbered list. For each slice: title, what it delivers, blocked-by, and which user stories it covers. Then **quiz the user**: is the granularity right (too coarse / too fine)? Are the dependencies correct? Should any slice merge or split? Iterate until they approve. Do not write 20 plans nobody signed off on.
+The gate that stays with you: present the breakdown as a numbered list and **quiz the user** on granularity, dependencies, and whether slices should merge or split. Iterate until they approve. Do not write 20 plans nobody signed off on.
 
 ### Phase 4 — Write the plans
 
