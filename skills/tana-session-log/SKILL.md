@@ -30,7 +30,7 @@ Write every timestamp as local time with no `Z` or offset (`2026-10-05T21:22:56`
 Get today's calendar node with `get_or_create_calendar_node` (workspaceId `GbpulTT1pv`, granularity `day`, date from `date +%F`). Use the returned node ID as `parentNodeId` for `import_tana_paste` with this content:
 
 ```
-- Session: [brief title of what was done] #[[^qB78NPBiRNBM]]
+- ****[brief title of what was done] #[[^qB78NPBiRNBM]]
   - Start time:: [[date:[local start timestamp]]]
   - End time:: [[date:[local end timestamp]]]
   - Project:: [project name]
@@ -47,7 +47,7 @@ Get today's calendar node with `get_or_create_calendar_node` (workspaceId `Gbpul
 
 Use the script's three token lines as-is.
 
-Tana Paste parses the whole payload, not just the template. The title line's tag and the `date:` values are the only `#` or `[[...]]` syntax allowed. Don't write `#tag`, `#[[...]]`, `[[...]]`, or `^id` in the title, summary, or key changes; Tana turns them into real tags or references and drops them from the text (e.g. "Tag applied with  after..."). Describe them in words instead (e.g. "applied the tag by ID").
+Tana Paste parses the whole payload, not just the template. The title line's tag and the `date:` values are the only `#` or `[[...]]` syntax allowed. Don't write `#tag`, `#[[...]]`, `[[...]]`, or `^id` in the title, summary, or key changes; Tana turns them into real tags or references and drops them from the text (e.g. "Tag applied with after..."). Describe them in words instead (e.g. "applied the tag by ID").
 
 ## Step 3: Confirm
 
