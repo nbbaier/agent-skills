@@ -47,6 +47,8 @@ Get today's calendar node with `get_or_create_calendar_node` (workspaceId `Gbpul
 
 Use the script's three token lines as-is.
 
+Tana Paste parses the whole payload, not just the template. The title line's tag and the `date:` values are the only `#` or `[[...]]` syntax allowed. Don't write `#tag`, `#[[...]]`, `[[...]]`, or `^id` in the title, summary, or key changes; Tana turns them into real tags or references and drops them from the text (e.g. "Tag applied with  after..."). Describe them in words instead (e.g. "applied the tag by ID").
+
 ## Step 3: Confirm
 
 Tell the user what was logged, a brief summary of the entry, and that it was added to today's date in Tana.
