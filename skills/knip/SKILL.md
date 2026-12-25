@@ -9,10 +9,12 @@ Run knip to find and remove unused files, dependencies, and exports from this co
 
 ## Setup
 
-1. Check if knip is available:
-   - Run `npx knip --version` to test
-   - If it fails or is very slow, check if `knip` is in package.json devDependencies
-   - If not installed locally, install with `npm install -D knip` (or pnpm/yarn/bun equivalent based on lockfile present)
+1. Find the knip to run, in this order:
+   - `command -v knip`: if knip is on PATH, run it as `knip`. Don't wrap it in `npx`, `bunx` or `pnpm dlx`, which re-download it.
+   - Otherwise, if `knip` is in package.json devDependencies, run it through the project's package manager (`pnpm knip`, `bun knip`, `npx knip`), chosen by the lockfile present.
+   - Otherwise ask before installing it.
+
+   The commands below write `knip`; substitute whichever form you found.
 
 2. Knip does NOT remove unused imports/variables inside files — that's a linter's job. Knip finds unused files, dependencies, and exports across the project.
 
@@ -29,7 +31,7 @@ Always follow this configuration-first workflow. Even for simple "run knip" or "
 ### Step 2: Run knip and read configuration hints first
 
 ```bash
-npx knip
+knip
 ```
 
 Focus on **configuration hints** before anything else. These appear at the top of the output and suggest config adjustments to reduce false positives.
@@ -76,7 +78,7 @@ When reviewing or creating a knip config, follow these rules:
 Use `--production` to focus on production code only:
 
 ```bash
-npx knip --production
+knip --production
 ```
 
 This excludes test files, config files, and other non-production entry points. Do NOT use `project` or `ignore` patterns to exclude test files — use `--production` instead.
@@ -103,10 +105,10 @@ Once configuration is settled and you're confident in the results:
 
 ```bash
 # Auto-fix safe changes (removes unused exports and dependencies)
-npx knip --fix
+knip --fix
 
 # Auto-fix including file deletion
-npx knip --fix --allow-remove-files
+knip --fix --allow-remove-files
 ```
 
 Only use `--fix` after the configuration-first workflow is complete.
@@ -123,19 +125,19 @@ If knip exits with code 2 (unexpected error like "error loading file"):
 
 ```bash
 # Basic run
-npx knip
+knip
 
 # Production only (excludes test/config entry points)
-npx knip --production
+knip --production
 
 # Auto-fix what's safe
-npx knip --fix
+knip --fix
 
 # Auto-fix including file deletion
-npx knip --fix --allow-remove-files
+knip --fix --allow-remove-files
 
 # JSON output for parsing
-npx knip --reporter json
+knip --reporter json
 ```
 
 ## Notes
