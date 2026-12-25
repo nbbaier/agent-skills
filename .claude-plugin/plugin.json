@@ -7,8 +7,12 @@
 		"./skills/html-tools",
 		"./skills/ideation",
 		"./skills/implementation-guide",
+		"./skills/knip",
 		"./skills/logging-best-practices",
+		"./skills/product-description",
 		"./skills/react-effect-patterns",
-		"./skills/tufte-viz"
+		"./skills/tana-session-log",
+		"./skills/tufte-viz",
+		"./skills/wireframe"
 	]
 }
